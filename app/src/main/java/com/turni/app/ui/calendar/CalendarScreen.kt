@@ -27,7 +27,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -44,6 +47,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
@@ -55,6 +60,8 @@ import com.turni.app.data.ShiftType
 import com.turni.app.domain.CalendarMath
 import com.turni.app.domain.MonthStats
 import com.turni.app.domain.ShiftMath
+import com.turni.app.share.MonthShare
+import com.turni.app.share.Sharing
 import com.turni.app.ui.MainViewModel
 import com.turni.app.ui.common.ShiftBadge
 import com.turni.app.ui.common.onColor
@@ -75,6 +82,8 @@ fun CalendarScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
     val days by vm.gridDays.collectAsStateWithLifecycle()
     val types by vm.shiftTypes.collectAsStateWithLifecycle()
     val stats by vm.monthStats.collectAsStateWithLifecycle()
+    val soon by vm.todayAndTomorrow.collectAsStateWithLifecycle()
+    var sharing by remember { mutableStateOf(false) }
     val typesById = remember(types) { types.associateBy { it.id } }
 
     var brush by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -85,7 +94,8 @@ fun CalendarScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
     ) {
-        MonthHeader(month, vm::previousMonth, vm::nextMonth, vm::goToToday)
+        TodayCard(soon, typesById)
+        MonthHeader(month, stats, vm::previousMonth, vm::nextMonth, vm::goToToday) { sharing = true }
         MonthGrid(
             month = month,
             days = days,
@@ -110,34 +120,136 @@ fun CalendarScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
             date = date,
             entry = days[date],
             types = types,
-            onShift = { vm.setShift(date, it) },
-            onNote = { vm.setNote(date, it) },
+            onSave = { typeId, note, extra -> vm.setDay(date, typeId, note, extra) },
             onDismiss = { openDay = null },
         )
+    }
+    if (sharing) {
+        ShareDialog(onDismiss = { sharing = false }, share = { vm.monthShare() })
     }
 }
 
 @Composable
-private fun MonthHeader(month: YearMonth, onPrev: () -> Unit, onNext: () -> Unit, onToday: () -> Unit) {
-    val title = month.month.getDisplayName(TextStyle.FULL_STANDALONE, ITALIAN)
-        .replaceFirstChar { it.titlecase(ITALIAN) } + " " + month.year
+private fun TodayCard(soon: Map<LocalDate, DayEntry>, types: Map<Long, ShiftType>) {
+    val today = LocalDate.now()
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            listOf("Oggi" to today, "Domani" to today.plusDays(1)).forEachIndexed { i, (label, date) ->
+                val type = soon[date]?.shiftTypeId?.let { types[it] }
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    if (type != null) ShiftBadge(type, size = 40.dp)
+                    else Box(
+                        Modifier.size(40.dp).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.5f), RoundedCornerShape(8.dp)),
+                        contentAlignment = Alignment.Center,
+                    ) { Text("–") }
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Text(
+                            label,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
+                        )
+                        Text(
+                            type?.name ?: "Libero",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            maxLines = 1,
+                        )
+                        if (type != null && !type.isOff) {
+                            Text(
+                                "${ShiftMath.formatTime(type.startMinute)}–${ShiftMath.formatTime(type.endMinute)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
+                    }
+                }
+                if (i == 0) Spacer(Modifier.width(8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShareDialog(onDismiss: () -> Unit, share: () -> MonthShare) {
+    val context = LocalContext.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Condividi il mese") },
+        text = {
+            Column {
+                ShareOption("Immagine", "Il calendario colorato, da mandare su WhatsApp") {
+                    Sharing.shareImage(context, share())
+                    onDismiss()
+                }
+                ShareOption("Testo", "L'elenco dei turni, giorno per giorno") {
+                    Sharing.shareText(context, Sharing.text(share()))
+                    onDismiss()
+                }
+                ShareOption("File calendario (.ics)", "Si apre in Google Calendar o nel calendario dell'iPhone") {
+                    Sharing.shareIcs(context, share())
+                    onDismiss()
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Chiudi") } },
+    )
+}
+
+@Composable
+private fun ShareOption(title: String, subtitle: String, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp, horizontal = 8.dp),
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun MonthHeader(
+    month: YearMonth,
+    stats: MonthStats,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    onToday: () -> Unit,
+    onShare: () -> Unit,
+) {
+    val name = month.month.getDisplayName(TextStyle.FULL_STANDALONE, ITALIAN).replaceFirstChar { it.titlecase(ITALIAN) }
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+        Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 12.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onPrev) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Mese precedente")
         }
-        Text(
-            title,
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.weight(1f),
-            textAlign = TextAlign.Center,
-        )
+        Column(Modifier.weight(1f).clickable(onClick = onToday), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                "$name ${month.year}",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                "${ShiftMath.formatHours(stats.totalMinutes)} ore · ${stats.workedDays} giorni",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         IconButton(onClick = onNext) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Mese successivo")
         }
-        TextButton(onClick = onToday) { Text("Oggi") }
+        IconButton(onClick = onShare) {
+            Icon(Icons.Filled.Share, contentDescription = "Condividi")
+        }
     }
 }
 
@@ -186,6 +298,7 @@ private fun MonthGrid(
                         isToday = date == today,
                         type = entry?.shiftTypeId?.let { types[it] },
                         hasNote = !entry?.note.isNullOrEmpty(),
+                        hasExtra = (entry?.extraMinutes ?: 0) > 0,
                         onClick = { onDayClick(date) },
                         modifier = Modifier.weight(1f),
                     )
@@ -202,11 +315,15 @@ private fun DayCell(
     isToday: Boolean,
     type: ShiftType?,
     hasNote: Boolean,
+    hasExtra: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(10.dp)
-    val bg = type?.let { Color(it.color) } ?: MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+    val weekend = date.dayOfWeek.value >= 6
+    val bg = type?.let { Color(it.color) }
+        ?: if (weekend) MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.35f)
+        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
     val fg = type?.let { onColor(bg) } ?: MaterialTheme.colorScheme.onSurface
     Box(
         modifier
@@ -218,6 +335,7 @@ private fun DayCell(
                 if (isToday) Modifier.border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary), shape)
                 else Modifier,
             )
+            .clip(shape)
             .clickable(onClick = onClick),
     ) {
         Text(
@@ -235,6 +353,15 @@ private fun DayCell(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.Center).padding(top = 6.dp),
                 maxLines = 1,
+            )
+        }
+        if (hasExtra) {
+            Text(
+                "+",
+                color = fg,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 1.dp),
             )
         }
         if (hasNote) {
@@ -296,6 +423,13 @@ private fun StatsCard(stats: MonthStats, types: List<ShiftType>) {
                 Text("ore nel mese", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.weight(1f))
                 Text("${stats.workedDays} giorni lavorati", style = MaterialTheme.typography.bodyMedium)
+            }
+            if (stats.extraMinutes > 0) {
+                Text(
+                    "di cui ${ShiftMath.formatHours(stats.extraMinutes)} di straordinario",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             val used = types.filter { (stats.countByType[it.id] ?: 0) > 0 }
             if (used.isNotEmpty()) {

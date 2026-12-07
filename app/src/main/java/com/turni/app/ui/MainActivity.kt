@@ -43,7 +43,7 @@ private enum class Tab(val label: String, val icon: ImageVector) {
     Calendar("Calendario", Icons.Filled.DateRange),
     Shifts("Turni", Icons.AutoMirrored.Filled.List),
     Rotations("Rotazioni", Icons.Filled.Refresh),
-    Backup("Backup", Icons.Filled.Settings),
+    Backup("Altro", Icons.Filled.Settings),
 }
 
 @Composable

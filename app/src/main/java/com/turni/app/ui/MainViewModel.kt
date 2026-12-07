@@ -8,10 +8,17 @@ import com.turni.app.TurniApp
 import com.turni.app.data.DayEntry
 import com.turni.app.data.Rotation
 import com.turni.app.data.ShiftType
+import com.turni.app.ReminderSettings
 import com.turni.app.domain.CalendarMath
+import com.turni.app.domain.DayWork
 import com.turni.app.domain.MonthStats
 import com.turni.app.domain.ShiftInfo
 import com.turni.app.domain.Stats
+import com.turni.app.gcal.CalendarSync
+import com.turni.app.gcal.DeviceCalendar
+import com.turni.app.reminders.Reminders
+import com.turni.app.share.MonthShare
+import com.turni.app.widget.TurniWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +37,32 @@ import java.time.YearMonth
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModel(app: Application) : AndroidViewModel(app) {
-    private val repo = (app as TurniApp).repository
+    private val turni = app as TurniApp
+    private val repo = turni.repository
+
+    val reminders: StateFlow<ReminderSettings> = turni.settings.reminders
+
+    init {
+        // All'apertura: allinea widget e promemoria (es. dopo un cambio di giorno).
+        viewModelScope.launch {
+            runCatching { TurniWidget.refresh(app) }
+            runCatching { Reminders.reschedule(app) }
+            runCatching { CalendarSync.sync(app) }
+        }
+    }
+
+    val calendarId: StateFlow<Long?> = turni.settings.calendarId
+
+    suspend fun deviceCalendars(): List<DeviceCalendar> = CalendarSync.calendars(getApplication())
+
+    /** Sceglie il calendario in cui copiare i turni (null = smetti di copiarli e togli quelli copiati). */
+    fun setCalendar(id: Long?) = viewModelScope.launch {
+        if (id != turni.settings.calendarId.value) {
+            runCatching { CalendarSync.removeAll(getApplication()) }
+            turni.settings.setCalendarId(id)
+        }
+        runCatching { CalendarSync.sync(getApplication()) }
+    }
 
     val shiftTypes: StateFlow<List<ShiftType>> =
         repo.shiftTypes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -50,10 +82,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         .map { list -> list.associateBy { LocalDate.ofEpochDay(it.epochDay) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
+    /** Oggi e domani, per il riquadro in alto nel calendario. */
+    val todayAndTomorrow: StateFlow<Map<LocalDate, DayEntry>> =
+        repo.days(LocalDate.now(), LocalDate.now().plusDays(1))
+            .map { list -> list.associateBy { LocalDate.ofEpochDay(it.epochDay) } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
     val monthStats: StateFlow<MonthStats> = combine(_month, gridDays, shiftTypes) { ym, days, types ->
         val infos = types.associate { it.id to ShiftInfo(it.workedMinutes, it.isOff) }
-        val assigned = days.filterKeys { YearMonth.from(it) == ym }.values.mapNotNull { it.shiftTypeId }
-        Stats.compute(assigned, infos)
+        val inMonth = days.filterKeys { YearMonth.from(it) == ym }.values.map { DayWork(it.shiftTypeId, it.extraMinutes) }
+        Stats.compute(inMonth, infos)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MonthStats(0, 0, emptyMap()))
 
     fun previousMonth() { _month.update { it.minusMonths(1) } }
@@ -61,7 +99,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun goToToday() { _month.value = YearMonth.now() }
 
     fun setShift(date: LocalDate, typeId: Long?) = viewModelScope.launch { repo.setShift(date, typeId) }
-    fun setNote(date: LocalDate, note: String) = viewModelScope.launch { repo.setNote(date, note) }
+    fun setDay(date: LocalDate, typeId: Long?, note: String, extraMinutes: Int) =
+        viewModelScope.launch { repo.setDay(date, typeId, note, extraMinutes) }
+
+    fun setReminders(value: ReminderSettings) {
+        turni.settings.setReminders(value)
+        viewModelScope.launch { runCatching { Reminders.reschedule(getApplication()) } }
+    }
+
+    /** Il mese visibile pronto da condividere. */
+    fun monthShare(): MonthShare = MonthShare(
+        month = _month.value,
+        days = gridDays.value,
+        types = shiftTypes.value.associateBy { it.id },
+        stats = monthStats.value,
+    )
 
     fun saveShiftType(type: ShiftType) = viewModelScope.launch { repo.saveShiftType(type) }
     fun deleteShiftType(type: ShiftType) = viewModelScope.launch { repo.deleteShiftType(type) }

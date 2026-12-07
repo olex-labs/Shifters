@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Turni</string>
+    <string name="widget_description">I tuoi turni di oggi e dei prossimi giorni</string>
 </resources>
