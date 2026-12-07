@@ -43,7 +43,7 @@ import java.time.format.TextStyle as DayStyle
 import java.util.Locale
 
 /** Una riga del widget: un giorno e il suo turno (se c'è). */
-private data class WidgetDay(val date: LocalDate, val type: ShiftType?, val hasNote: Boolean)
+internal data class WidgetDay(val date: LocalDate, val type: ShiftType?, val hasNote: Boolean)
 
 /** Widget per la schermata home: oggi e i prossimi giorni. */
 class TurniWidget : GlanceAppWidget() {
@@ -57,7 +57,7 @@ class TurniWidget : GlanceAppWidget() {
             WidgetDay(date, entry?.shiftTypeId?.let { types[it] }, !entry?.note.isNullOrEmpty())
         }
         provideContent {
-            GlanceTheme { Content(days) }
+            GlanceTheme { WidgetContent(days) }
         }
     }
 
@@ -73,7 +73,7 @@ class TurniWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 @Composable
-private fun Content(days: List<WidgetDay>) {
+internal fun WidgetContent(days: List<WidgetDay>) {
     val size = LocalSize.current
     // Quante righe stanno nell'altezza del widget (intestazione ~32dp, riga ~34dp).
     val rows = ((size.height.value - 40f) / 34f).toInt().coerceIn(1, days.size)
