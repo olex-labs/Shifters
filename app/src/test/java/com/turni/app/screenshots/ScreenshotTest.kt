@@ -17,7 +17,9 @@ import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
 import androidx.glance.appwidget.GlanceRemoteViews
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.turni.app.TurniApp
 import com.turni.app.data.Rotation
 import com.turni.app.share.MonthImage
@@ -39,6 +41,7 @@ import java.time.YearMonth
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w392dp-h900dp-port-xxhdpi")
+@OptIn(ExperimentalRoborazziApi::class)
 class ScreenshotTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
@@ -77,7 +80,7 @@ class ScreenshotTest {
 
         rule.onNodeWithContentDescription("Condividi").performClick()
         rule.waitForIdle()
-        shot("2-condividi")
+        captureScreenRoboImage("build/screens/2-condividi.png")
         rule.onNodeWithText("Chiudi").performClick()
         rule.waitForIdle()
 
