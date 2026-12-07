@@ -32,6 +32,9 @@ interface DayDao {
     @Query("SELECT * FROM days WHERE epochDay BETWEEN :from AND :to")
     fun observeRange(from: Long, to: Long): Flow<List<DayEntry>>
 
+    @Query("SELECT * FROM days WHERE epochDay BETWEEN :from AND :to ORDER BY epochDay")
+    suspend fun range(from: Long, to: Long): List<DayEntry>
+
     @Query("SELECT * FROM days WHERE epochDay = :epochDay")
     suspend fun get(epochDay: Long): DayEntry?
 
@@ -50,7 +53,7 @@ interface DayDao {
     @Query("UPDATE days SET shiftTypeId = NULL WHERE shiftTypeId = :typeId")
     suspend fun clearType(typeId: Long)
 
-    @Query("DELETE FROM days WHERE shiftTypeId IS NULL AND note = ''")
+    @Query("DELETE FROM days WHERE shiftTypeId IS NULL AND note = '' AND extraMinutes = 0")
     suspend fun pruneEmpty()
 
     @Query("DELETE FROM days")

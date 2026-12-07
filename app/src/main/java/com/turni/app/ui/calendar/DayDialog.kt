@@ -22,6 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.turni.app.data.DayEntry
 import com.turni.app.data.ShiftType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import com.turni.app.domain.Durations
 import com.turni.app.domain.ShiftMath
 import com.turni.app.ui.common.ShiftBadge
 import java.time.LocalDate
@@ -35,12 +38,13 @@ fun DayDialog(
     date: LocalDate,
     entry: DayEntry?,
     types: List<ShiftType>,
-    onShift: (Long?) -> Unit,
-    onNote: (String) -> Unit,
+    onSave: (typeId: Long?, note: String, extraMinutes: Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var selected by remember(date) { mutableStateOf(entry?.shiftTypeId) }
     var note by remember(date) { mutableStateOf(entry?.note.orEmpty()) }
+    var extraText by remember(date) { mutableStateOf(Durations.format(entry?.extraMinutes ?: 0)) }
+    val extra = Durations.parse(extraText)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -69,6 +73,16 @@ fun DayDialog(
                     )
                 }
                 OutlinedTextField(
+                    value = extraText,
+                    onValueChange = { extraText = it.take(6) },
+                    label = { Text("Straordinario (ore, es. 1:30)") },
+                    singleLine = true,
+                    isError = extra == null,
+                    supportingText = if (extra == null) ({ Text("Scrivi le ore come 1:30 o 1,5") }) else null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                )
+                OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
                     label = { Text("Nota") },
@@ -78,11 +92,13 @@ fun DayDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                if (selected != entry?.shiftTypeId) onShift(selected)
-                if (note.trim() != entry?.note.orEmpty()) onNote(note)
-                onDismiss()
-            }) { Text("Salva") }
+            TextButton(
+                enabled = extra != null,
+                onClick = {
+                    onSave(selected, note, extra ?: 0)
+                    onDismiss()
+                },
+            ) { Text("Salva") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Annulla") } },
     )

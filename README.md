@@ -2,7 +2,7 @@
 
 App Android per pianificare i propri turni di lavoro.
 
-## Funzioni (v0.1)
+## Funzioni
 
 - **Tipi di turno**: nome, sigla, colore, orario, pausa; i giorni liberi non contano nelle ore.
 - **Calendario mensile** (settimana da lunedì), si cambia mese con le frecce o scorrendo.
@@ -11,6 +11,10 @@ App Android per pianificare i propri turni di lavoro.
 - **Rotazioni**: sequenze che si ripetono, applicabili da una data per settimane, mesi o cicli.
 - **Totali del mese**: ore lavorate, giorni lavorati, conteggio per tipo.
 - **Backup** in un file JSON (esporta/importa).
+- **Condivisione** del mese con la famiglia: immagine, testo o file calendario `.ics`.
+- **Widget** per la schermata home con oggi e i prossimi giorni.
+- **Promemoria** prima dell'inizio del turno (15 min … la sera prima).
+- **Straordinario** per giorno, sommato alle ore del mese.
 
 Tutti i dati restano sul telefono (database Room locale).
 

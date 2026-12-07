@@ -1,5 +1,6 @@
 package com.turni.app.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.turni.app.domain.ShiftMath
@@ -30,7 +31,11 @@ data class DayEntry(
     @PrimaryKey val epochDay: Long,
     val shiftTypeId: Long? = null,
     val note: String = "",
-)
+    /** Straordinario del giorno in minuti, si somma alle ore del turno. */
+    @ColumnInfo(defaultValue = "0") val extraMinutes: Int = 0,
+) {
+    val isEmpty: Boolean get() = shiftTypeId == null && note.isEmpty() && extraMinutes == 0
+}
 
 /** Sequenza di turni da ripetere. [steps] è salvato con Rotations.encode. */
 @Serializable

@@ -1,6 +1,7 @@
 package com.turni.app.domain
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -52,9 +53,52 @@ class DomainTest {
     @Test
     fun statsIgnoreRestDays() {
         val types = mapOf(1L to ShiftInfo(480, false), 2L to ShiftInfo(0, true))
-        val stats = Stats.compute(listOf(1L, 1L, 2L, 99L), types)
-        assertEquals(960, stats.totalMinutes)
+        val days = listOf(DayWork(1L), DayWork(1L, 90), DayWork(2L), DayWork(99L), DayWork(null, 30))
+        val stats = Stats.compute(days, types)
+        assertEquals(960 + 120, stats.totalMinutes)
+        assertEquals(120, stats.extraMinutes)
         assertEquals(2, stats.workedDays)
         assertEquals(mapOf(1L to 2, 2L to 1), stats.countByType)
+    }
+
+    @Test
+    fun parseDurations() {
+        assertEquals(90, Durations.parse("1:30"))
+        assertEquals(90, Durations.parse("1h30"))
+        assertEquals(90, Durations.parse("1,5"))
+        assertEquals(120, Durations.parse("2"))
+        assertEquals(0, Durations.parse(" "))
+        assertEquals(null, Durations.parse("1:75"))
+        assertEquals(null, Durations.parse("abc"))
+        assertEquals("1:30", Durations.format(90))
+        assertEquals("", Durations.format(0))
+    }
+
+    @Test
+    fun nextReminderSkipsPast() {
+        val d = LocalDate.of(2026, 12, 7)
+        val shifts = listOf(d to 6 * 60, d.plusDays(1) to 22 * 60)
+        val now = d.atTime(5, 30)
+        // Il promemoria di oggi (05:00) è già passato: tocca a domani alle 21:00
+        assertEquals(1 to d.plusDays(1).atTime(21, 0), ReminderMath.next(shifts, 60, now))
+        assertEquals(0 to d.atTime(5, 45), ReminderMath.next(shifts, 15, now))
+        assertEquals(null, ReminderMath.next(shifts, 0, d.plusDays(2).atStartOfDay()))
+    }
+
+    @Test
+    fun icsNightShiftEndsNextDay() {
+        val d = LocalDate.of(2026, 12, 31)
+        val text = Ics.build(
+            listOf(
+                IcsEvent(d, 22 * 60, 6 * 60, false, "Notte, N", "porta; chiavi"),
+                IcsEvent(d.plusDays(1), 0, 0, true, "Riposo"),
+            ),
+            d.atStartOfDay(),
+        )
+        assertTrue(text.contains("DTSTART:20261231T220000\r\nDTEND:20270101T060000\r\n"))
+        assertTrue(text.contains("SUMMARY:Notte\\, N\r\n"))
+        assertTrue(text.contains("DESCRIPTION:porta\\; chiavi\r\n"))
+        assertTrue(text.contains("DTSTART;VALUE=DATE:20270101\r\nDTEND;VALUE=DATE:20270102\r\n"))
+        assertTrue(text.endsWith("END:VCALENDAR\r\n"))
     }
 }
