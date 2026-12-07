@@ -14,8 +14,19 @@ android {
         applicationId = "com.turni.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "0.1.0"
+    }
+
+    // Chiave fissa per l'APK di prova: così ogni nuova versione si installa sopra la precedente
+    // senza disinstallare l'app (e senza perdere i dati).
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
