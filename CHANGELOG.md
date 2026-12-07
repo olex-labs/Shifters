@@ -1,0 +1,30 @@
+# Changelog
+
+Le novità di ogni versione di Turni.
+Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
+
+## [0.2.0] - 2026-12-07
+
+### Aggiunto
+- Riquadro con il turno di oggi e di domani in cima al calendario.
+- Condivisione del mese come immagine, testo o file calendario `.ics`.
+- Copia automatica dei turni in un calendario del telefono, per esempio un calendario Google condiviso con la famiglia.
+- Widget per la schermata home con oggi e i prossimi giorni.
+- Promemoria prima dell'inizio del turno, da 15 minuti alla sera prima.
+- Straordinario per giorno, sommato al totale del mese.
+
+### Cambiato
+- Grafica rifinita: intestazione del mese con ore e giorni, weekend evidenziati, nuovi colori.
+- La scheda "Backup" diventa "Altro" e raccoglie anche promemoria e Google Calendar.
+- `turni.apk` si scarica da un link fisso e si installa sopra la versione precedente.
+
+## [0.1.0] - 2026-12-02
+
+Prima versione.
+
+### Aggiunto
+- Tipi di turno con nome, sigla, colore, orario e pausa.
+- Calendario mensile con assegnazione veloce e note.
+- Rotazioni che si ripetono.
+- Totale delle ore del mese.
+- Backup in un file JSON.

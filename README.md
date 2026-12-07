@@ -1,113 +1,129 @@
-<p align="center">
-  <img src="docs/banner.svg" alt="Turni" width="100%">
-</p>
+<div align="center">
 
-<p align="center">
-  <b>App Android per pianificare i turni di lavoro e condividerli con la famiglia.</b><br>
-  Semplice, colorata, tutta in italiano. Funziona anche senza internet.
-</p>
+<img src="docs/icon.svg" width="112" alt="Icona di Turni" />
 
-<p align="center">
-  <a href="https://github.com/olex-labs/Shifters/releases/latest/download/turni.apk"><img src="https://img.shields.io/badge/Scarica-turni.apk-00696B?style=for-the-badge&logo=android&logoColor=white" alt="Scarica turni.apk"></a>
-  <a href="https://github.com/olex-labs/Shifters/actions/workflows/build.yml"><img src="https://github.com/olex-labs/Shifters/actions/workflows/build.yml/badge.svg" alt="Build"></a>
-  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+">
-</p>
+# Turni
+
+**Un'app Android per pianificare i turni di lavoro e condividerli con la famiglia.**
+
+[![Build](https://github.com/olex-labs/Shifters/actions/workflows/build.yml/badge.svg)](https://github.com/olex-labs/Shifters/actions/workflows/build.yml)
+[![Ultima versione](https://img.shields.io/badge/scarica-turni.apk-00696B?logo=android&logoColor=white)](https://github.com/olex-labs/Shifters/releases/latest/download/turni.apk)
+![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
+
+[Scarica](#scarica) · [Funzioni](#funzioni) · [Famiglia](#condividere-con-la-famiglia) · [Compilare](#compilare-dal-codice) · [Privacy](#privacy) · [English](README.en.md)
+
+</div>
 
 ---
 
-## Com'è
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/1-calendario.png" width="240"><br><sub><b>Calendario</b><br>oggi e domani, mese colorato, totali</sub></td>
-    <td align="center"><img src="docs/screenshots/4-tipi-di-turno.png" width="240"><br><sub><b>Tipi di turno</b><br>nome, sigla, colore e orario</sub></td>
-    <td align="center"><img src="docs/screenshots/5-rotazioni.png" width="240"><br><sub><b>Rotazioni</b><br>cicli che si ripetono da soli</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/2-condividi.png" width="240"><br><sub><b>Condividi</b><br>immagine, testo o calendario</sub></td>
-    <td align="center"><img src="docs/screenshots/3-immagine-condivisa.png" width="240"><br><sub><b>Cosa riceve la famiglia</b><br>il mese pronto per WhatsApp</sub></td>
-    <td align="center"><img src="docs/screenshots/6-altro.png" width="240"><br><sub><b>Altro</b><br>Google Calendar, promemoria, backup</sub></td>
-  </tr>
-</table>
+Turni è un calendario fatto per chi lavora a turni. Definisci i tuoi turni una volta, li assegni ai giorni con un tocco o con una rotazione che si ripete da sola, e l'app tiene il conto delle ore. Funziona senza account e senza internet: i dati restano sul telefono, ed escono solo quando decidi tu di condividerli.
 
 <p align="center">
-  <img src="docs/screenshots/7-widget.png" width="360"><br>
-  <sub><b>Widget</b> per la schermata home: oggi e i prossimi giorni a colpo d'occhio</sub>
+  <img src="docs/screenshots/1-calendario.png" width="24%" alt="Calendario" />
+  <img src="docs/screenshots/4-tipi-di-turno.png" width="24%" alt="Tipi di turno" />
+  <img src="docs/screenshots/5-rotazioni.png" width="24%" alt="Rotazioni" />
+  <img src="docs/screenshots/2-condividi.png" width="24%" alt="Condividi" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/3-immagine-condivisa.png" width="36%" alt="Il mese condiviso come immagine" />
+  &nbsp;
+  <img src="docs/screenshots/7-widget.png" width="48%" alt="Widget per la schermata home" />
 </p>
 
-## Cosa sa fare
+## Funzioni
 
-| | |
+**Calendario**
+- Il mese intero, con la sigla e il colore del turno su ogni giorno. La settimana parte da lunedì e i weekend sono evidenziati.
+- In alto il turno di oggi e di domani, sempre a portata d'occhio.
+- Assegnazione veloce: scegli un turno sotto il calendario e tocca i giorni uno dopo l'altro.
+- Una nota su qualsiasi giorno, per un cambio turno o un appuntamento.
+
+**Turni e rotazioni**
+- Ogni turno ha nome, sigla, colore, orario e pausa. All'inizio ci sono Mattina, Pomeriggio, Notte e Riposo, da adattare.
+- Una rotazione è un ciclo che si ripete, per esempio `M M P P N N R R`. La applichi da una data per settimane, mesi o cicli.
+
+**Ore**
+- Totale delle ore e dei giorni lavorati nel mese, e quanti turni di ogni tipo.
+- Lo straordinario di ogni giorno (per esempio `1:30`) si somma al totale.
+- I turni di notte che passano la mezzanotte sono calcolati giusti.
+
+**Famiglia**
+- Condividi il mese come immagine colorata, come testo o come file calendario `.ics`.
+- Oppure copia i turni in un calendario Google condiviso: chi lo segue li vede sempre aggiornati.
+
+**Promemoria e widget**
+- Una notifica prima di ogni turno: 15 minuti, mezz'ora, un'ora, due ore o la sera prima.
+- Un widget per la schermata home con oggi e i prossimi giorni.
+
+**Backup**
+- Esporta tutto in un file e reimportalo, per esempio su un telefono nuovo.
+
+## Scarica
+
+Dal telefono apri **[turni.apk](https://github.com/olex-labs/Shifters/releases/latest/download/turni.apk)**, poi apri il file scaricato. Android può chiederti di consentire l'installazione dal browser. Il link porta sempre all'ultima versione; le precedenti sono nelle [Release](https://github.com/olex-labs/Shifters/releases).
+
+Per aggiornare ripeti gli stessi passi: la versione nuova si installa sopra la vecchia e i tuoi turni restano.
+
+| Requisito | |
 |---|---|
-| 🗓️ **Calendario del mese** | Ogni giorno con la sigla e il colore del turno. Settimana da lunedì, weekend evidenziati, si scorre tra i mesi. |
-| 🖌️ **Assegnazione veloce** | Scegli un turno sotto il calendario e tocca i giorni uno dopo l'altro. |
-| 🔁 **Rotazioni** | Crea un ciclo (es. M M P P N N R R) e applicalo per settimane, mesi o cicli. |
-| ⏱️ **Ore e straordinari** | Totale ore e giorni lavorati del mese, con lo straordinario di ogni giorno. I turni di notte sono calcolati giusti. |
-| 📝 **Note** | Una nota su qualsiasi giorno (cambi turno, appuntamenti…). |
-| 👨‍👩‍👧 **Condivisione** | Manda il mese come immagine, testo o file calendario `.ics`. |
-| 📅 **Google Calendar** | Copia i turni in un calendario Google condiviso: la famiglia li vede sempre aggiornati. |
-| 🔔 **Promemoria** | Notifica da 15 minuti a la sera prima dell'inizio del turno. |
-| 📱 **Widget** | Oggi e i prossimi giorni sulla schermata home. |
-| 💾 **Backup** | Esporta e importa tutto in un file, per cambiare telefono senza perdere niente. |
+| Android | 8.0 (API 26) o più recente |
+| Permessi | Notifiche e sveglie, per i promemoria. Calendario, solo se attivi la copia su Google Calendar. |
+| Dimensione | Circa 12 MB |
 
-## Installare l'app
+## Condividere con la famiglia
 
-1. Dal telefono apri **[turni.apk](https://github.com/olex-labs/Shifters/releases/latest/download/turni.apk)** (serve essere entrati in GitHub con un account che ha accesso a questo repository).
-2. Apri il file scaricato e, se Android lo chiede, consenti l'installazione da questa fonte.
-3. Per aggiornare, ripeti gli stessi passi: la versione nuova si installa sopra la vecchia e **i turni restano**.
+**Una volta**: nel calendario tocca l'icona di condivisione e scegli **Immagine**, **Testo** o **File calendario (.ics)**. Il file `.ics` si apre in Google Calendar, nel calendario dell'iPhone e in Outlook.
 
-Il link scarica sempre l'ultima versione: ogni modifica al codice ne pubblica una nuova nelle [Release](https://github.com/olex-labs/Shifters/releases).
+**Sempre aggiornati**, con Google Calendar:
+1. Su [calendar.google.com](https://calendar.google.com) crea un calendario chiamato *Turni* (Altri calendari → **+** → Crea nuovo calendario).
+2. Nelle sue impostazioni scegli **Condividi con persone specifiche** e aggiungi i familiari.
+3. Nell'app vai su **Altro → Google Calendar → Scegli calendario** e scegli *Turni*.
 
-## Condividere i turni con la famiglia
+Da quel momento i turni, da un mese fa a un anno avanti, vengono copiati in quel calendario e si aggiornano a ogni modifica. Con **Smetti di copiare** li togli.
 
-**Una volta, al volo** → nel calendario tocca l'icona <kbd>Condividi</kbd> e scegli:
-- **Immagine**: il mese colorato, perfetto per WhatsApp;
-- **Testo**: l'elenco giorno per giorno;
-- **File calendario (.ics)**: si apre in Google Calendar o nel calendario dell'iPhone.
+## Compilare dal codice
 
-**Sempre aggiornati, in automatico** → con Google Calendar:
-1. Su [calendar.google.com](https://calendar.google.com) crea un calendario chiamato **Turni** (Altri calendari → **+** → Crea nuovo calendario).
-2. Nelle impostazioni di quel calendario → **Condividi con persone specifiche** → aggiungi i familiari.
-3. Nell'app: **Altro → Google Calendar → Scegli calendario** → scegli **Turni**.
+Servono JDK 17 o più recente e l'Android SDK. Il modo più semplice per averli è una versione recente di Android Studio.
 
-Da quel momento i turni (da un mese fa a un anno avanti) vengono copiati lì e si aggiornano a ogni modifica.
+```bash
+git clone https://github.com/olex-labs/Shifters.git
+cd Shifters
+./gradlew assembleDebug                     # app/build/outputs/apk/debug/
+./gradlew testDebugUnitTest                 # test della logica, sulla JVM
+./gradlew testDebugUnitTest -Pscreenshots   # schermate in app/build/screens/
+```
 
-## Primi passi
+Ogni push compila l'app e lancia i test. Ogni push su `main` pubblica `turni.apk` in una nuova Release. L'APK è firmato con una chiave di prova fissa (`app/debug.keystore`), così ogni versione si installa sopra la precedente.
 
-1. **Turni**: controlla i quattro turni di esempio (Mattina, Pomeriggio, Notte, Riposo) e modificali con i tuoi orari.
-2. **Rotazioni**: se lavori a ciclo, crea la sequenza e premi **Applica**.
-3. **Calendario**: sistema i giorni diversi con l'assegnazione veloce o toccando il giorno.
-4. **Altro**: attiva i promemoria e, se vuoi, Google Calendar.
-5. Tieni premuto sulla schermata home → **Widget** → **Turni**.
+## Come funziona
+
+| Parte | Cosa fa |
+|---|---|
+| `domain` | Logica pura e testata: ore dei turni (anche a cavallo della mezzanotte), rotazioni, totali, file `.ics`, prossimo promemoria, differenze col calendario. |
+| `data` | Database Room (tipi di turno, giorni, rotazioni) e backup JSON. Ogni modifica avvisa widget, promemoria e calendario. |
+| `ui` | Jetpack Compose e Material 3: calendario, turni, rotazioni, impostazioni. |
+| `share` | Disegna il mese come immagine e prepara il testo e il file `.ics` da condividere. |
+| `widget` | Widget Glance che si adatta all'altezza disponibile. |
+| `reminders` | Un solo allarme alla volta, per il prossimo turno, rimesso dopo il riavvio e il cambio d'ora. |
+| `gcal` | Scrive i turni nel calendario del telefono scelto e tocca solo i giorni cambiati. |
+
+Scritta in Kotlin con Jetpack Compose, Room, Glance e kotlinx.serialization.
 
 ## Privacy
 
-I dati restano **solo sul telefono**: niente account, niente server. Escono dal telefono solo quando li condividi tu o se attivi la copia su Google Calendar.
+Turni non ha account, statistiche d'uso o report automatici. I tuoi turni restano sul telefono.
 
----
+I dati escono dal telefono solo in due casi, entrambi decisi da te: quando condividi un mese, e quando attivi la copia su Google Calendar. In quel caso i turni vengono scritti nel calendario che hai scelto e Android li sincronizza con il tuo account Google.
 
-<details>
-<summary><b>Per sviluppatori</b></summary>
+## Roadmap
 
-**Tecnologie**: Kotlin, Jetpack Compose (Material 3), Room, Glance (widget), kotlinx.serialization. Android 8.0+ (minSdk 26).
+- [ ] Ferie e permessi, con il loro conteggio
+- [ ] Esportazione del mese in PDF o CSV
+- [ ] Più dimensioni per il widget
 
-```
-app/src/main/java/com/turni/app/
-├── data/        database Room, repository, backup JSON
-├── domain/      logica pura e testata: orari, rotazioni, totali, .ics, promemoria
-├── ui/          schermate Compose (calendario, turni, rotazioni, altro)
-├── share/       immagine del mese, testo e file .ics
-├── widget/      widget Glance
-├── reminders/   notifiche prima del turno
-└── gcal/        copia dei turni nel calendario del telefono
-```
+Idee e problemi si segnalano nelle [Issue](https://github.com/olex-labs/Shifters/issues). Le novità di ogni versione sono nel [CHANGELOG](CHANGELOG.md).
 
-**Build**: apri il progetto con Android Studio, oppure `./gradlew assembleDebug`.
+## Contribuire
 
-**Test della logica**: `./gradlew testDebugUnitTest`.
-
-**Screenshot**: `./gradlew testDebugUnitTest -Pscreenshots` genera le immagini in `app/build/screens/` (Robolectric + Roborazzi). Su GitHub c'è la workflow "Screenshots" da lanciare a mano.
-
-**CI**: ogni push compila e testa; ogni push su `main` pubblica `turni.apk` in una Release. L'APK è firmato con una chiave di prova fissa (`app/debug.keystore`) così gli aggiornamenti si installano sopra la versione precedente.
-
-</details>
+Leggi [CONTRIBUTING.md](CONTRIBUTING.md).

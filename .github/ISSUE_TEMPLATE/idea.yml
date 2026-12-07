@@ -1,0 +1,15 @@
+name: Idea
+description: Una proposta per migliorare Turni
+labels: [enhancement]
+body:
+  - type: textarea
+    id: bisogno
+    attributes:
+      label: Cosa vuoi fare?
+      description: Il bisogno dietro l'idea. Per esempio, "faccio i turni con un collega e vorrei…"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Come potrebbe aiutarti Turni?
