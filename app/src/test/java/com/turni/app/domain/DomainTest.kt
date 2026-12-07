@@ -101,4 +101,14 @@ class DomainTest {
         assertTrue(text.contains("DTSTART;VALUE=DATE:20270101\r\nDTEND;VALUE=DATE:20270102\r\n"))
         assertTrue(text.endsWith("END:VCALENDAR\r\n"))
     }
+
+    @Test
+    fun calendarDiffOnlyTouchesChangedDaysInWindow() {
+        val stored = mapOf(1L to "M", 5L to "M", 6L to "N", 7L to "R")
+        val desired = mapOf(5L to "M", 6L to "P", 8L to "M")
+        val plan = CalendarDiff.plan(stored, desired, from = 5, to = 10)
+        // Il giorno 1 è fuori dalla finestra: resta. Il 5 è uguale: resta.
+        assertEquals(listOf(6L, 7L), plan.delete)
+        assertEquals(listOf(6L, 8L), plan.insert)
+    }
 }

@@ -3,6 +3,7 @@ package com.turni.app.reminders
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.turni.app.gcal.CalendarSync
 import com.turni.app.widget.TurniWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +38,8 @@ class RescheduleReceiver : BroadcastReceiver() {
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             try {
                 Reminders.reschedule(context)
-                TurniWidget.refresh(context)
+                runCatching { TurniWidget.refresh(context) }
+                runCatching { CalendarSync.sync(context) }
             } finally {
                 pending.finish()
             }

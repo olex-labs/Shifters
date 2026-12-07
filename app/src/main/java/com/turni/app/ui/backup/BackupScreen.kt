@@ -33,7 +33,20 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Switch
 import androidx.compose.ui.Alignment
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.Color
 import com.turni.app.ReminderSettings
+import com.turni.app.gcal.CalendarSync
+import com.turni.app.gcal.DeviceCalendar
+import kotlinx.coroutines.launch
 import com.turni.app.ui.MainViewModel
 import java.time.LocalDate
 
@@ -63,6 +76,7 @@ fun BackupScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        CalendarCard(vm)
         RemindersCard(vm)
         Text("Backup", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
         Text(
@@ -146,5 +160,103 @@ private fun RemindersCard(vm: MainViewModel) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CalendarCard(vm: MainViewModel) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val selectedId by vm.calendarId.collectAsStateWithLifecycle()
+    var calendars by remember { mutableStateOf<List<DeviceCalendar>>(emptyList()) }
+    var choosing by remember { mutableStateOf(false) }
+
+    LaunchedEffect(selectedId) {
+        if (CalendarSync.hasPermission(context)) calendars = vm.deviceCalendars()
+    }
+
+    fun openChooser() = scope.launch {
+        calendars = vm.deviceCalendars()
+        choosing = true
+    }
+
+    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        if (result.values.all { it }) openChooser()
+        else Toast.makeText(context, "Serve il permesso al calendario per copiarci i turni", Toast.LENGTH_LONG).show()
+    }
+
+    val selected = calendars.firstOrNull { it.id == selectedId }
+
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Google Calendar", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Copia i turni in un calendario del tuo account Google e tienili aggiornati. " +
+                    "Condividi quel calendario con la famiglia da Google Calendar e vedranno i tuoi turni sul loro telefono.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (selectedId != null) {
+                Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(14.dp).background(Color(selected?.color ?: 0xFF00696B.toInt()), CircleShape))
+                    Spacer(Modifier.width(8.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(selected?.name ?: "Calendario scelto", style = MaterialTheme.typography.bodyLarge)
+                        if (selected != null) {
+                            Text(selected.account, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = {
+                    if (CalendarSync.hasPermission(context)) openChooser()
+                    else askPermission.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR))
+                }) { Text(if (selectedId == null) "Scegli calendario" else "Cambia") }
+                if (selectedId != null) {
+                    TextButton(onClick = { vm.setCalendar(null) }) { Text("Smetti di copiare") }
+                }
+            }
+        }
+    }
+
+    if (choosing) {
+        AlertDialog(
+            onDismissRequest = { choosing = false },
+            title = { Text("Dove copio i turni?") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(
+                        "Consiglio: crea in Google Calendar (dal computer) un calendario chiamato \"Turni\", " +
+                            "condividilo con la famiglia e sceglilo qui.",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                    if (calendars.isEmpty()) Text("Nessun calendario trovato sul telefono.")
+                    calendars.forEach { cal ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    vm.setCalendar(cal.id)
+                                    choosing = false
+                                    Toast.makeText(context, "Copio i turni in \"${cal.name}\"", Toast.LENGTH_SHORT).show()
+                                }
+                                .padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.size(14.dp).background(Color(cal.color), CircleShape))
+                            Spacer(Modifier.width(10.dp))
+                            Column {
+                                Text(cal.name, style = MaterialTheme.typography.bodyLarge)
+                                Text(cal.account, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { choosing = false }) { Text("Annulla") } },
+        )
     }
 }

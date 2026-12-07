@@ -14,6 +14,8 @@ import com.turni.app.domain.DayWork
 import com.turni.app.domain.MonthStats
 import com.turni.app.domain.ShiftInfo
 import com.turni.app.domain.Stats
+import com.turni.app.gcal.CalendarSync
+import com.turni.app.gcal.DeviceCalendar
 import com.turni.app.reminders.Reminders
 import com.turni.app.share.MonthShare
 import com.turni.app.widget.TurniWidget
@@ -45,7 +47,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             runCatching { TurniWidget.refresh(app) }
             runCatching { Reminders.reschedule(app) }
+            runCatching { CalendarSync.sync(app) }
         }
+    }
+
+    val calendarId: StateFlow<Long?> = turni.settings.calendarId
+
+    suspend fun deviceCalendars(): List<DeviceCalendar> = CalendarSync.calendars(getApplication())
+
+    /** Sceglie il calendario in cui copiare i turni (null = smetti di copiarli e togli quelli copiati). */
+    fun setCalendar(id: Long?) = viewModelScope.launch {
+        if (id != turni.settings.calendarId.value) {
+            runCatching { CalendarSync.removeAll(getApplication()) }
+            turni.settings.setCalendarId(id)
+        }
+        runCatching { CalendarSync.sync(getApplication()) }
     }
 
     val shiftTypes: StateFlow<List<ShiftType>> =

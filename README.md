@@ -15,6 +15,7 @@ App Android per pianificare i propri turni di lavoro.
 - **Widget** per la schermata home con oggi e i prossimi giorni.
 - **Promemoria** prima dell'inizio del turno (15 min … la sera prima).
 - **Straordinario** per giorno, sommato alle ore del mese.
+- **Google Calendar**: copia automatica dei turni in un calendario del telefono (es. un calendario Google condiviso con la famiglia).
 
 Tutti i dati restano sul telefono (database Room locale).
 

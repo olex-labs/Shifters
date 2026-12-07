@@ -24,7 +24,18 @@ class Settings(context: Context) {
         _reminders.value = value
     }
 
+    /** Calendario del telefono in cui copiare i turni (null = copia spenta). */
+    private val _calendarId = MutableStateFlow(prefs.getLong(KEY_CALENDAR, -1L).takeIf { it >= 0 })
+    val calendarId: StateFlow<Long?> = _calendarId.asStateFlow()
+
+    fun setCalendarId(id: Long?) {
+        prefs.edit().putLong(KEY_CALENDAR, id ?: -1L).apply()
+        _calendarId.value = id
+    }
+
     private companion object {
+        const val KEY_CALENDAR = "calendar_id"
+
         const val KEY_ENABLED = "reminders_enabled"
         const val KEY_LEAD = "reminders_lead"
     }
