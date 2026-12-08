@@ -7,11 +7,12 @@
 **Un'app Android per pianificare i turni di lavoro e condividerli con la famiglia.**
 
 [![Build](https://github.com/olex-labs/Shifters/actions/workflows/build.yml/badge.svg)](https://github.com/olex-labs/Shifters/actions/workflows/build.yml)
-[![Ultima versione](https://img.shields.io/badge/scarica-turni.apk-00696B?logo=android&logoColor=white)](https://github.com/olex-labs/Shifters/releases/latest/download/turni.apk)
+[![Versione](https://img.shields.io/badge/versione-0.2.0-00696B)](CHANGELOG.md)
+[![Scarica](https://img.shields.io/badge/scarica-turni.apk-00696B?logo=android&logoColor=white)](https://github.com/olex-labs/Shifters/releases/latest/download/turni.apk)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
 
-[Scarica](#scarica) · [Funzioni](#funzioni) · [Famiglia](#condividere-con-la-famiglia) · [Compilare](#compilare-dal-codice) · [Privacy](#privacy) · [English](README.en.md)
+[Scarica](#scarica) · [Funzioni](#funzioni) · [Famiglia](#condividere-con-la-famiglia) · [Compilare](#compilare-dal-codice) · [Privacy](#privacy) · [Contribuire](CONTRIBUTING.md) · [English](README.en.md)
 
 </div>
 
@@ -126,4 +127,4 @@ Idee e problemi si segnalano nelle [Issue](https://github.com/olex-labs/Shifters
 
 ## Contribuire
 
-Leggi [CONTRIBUTING.md](CONTRIBUTING.md).
+Leggi [CONTRIBUTING.md](CONTRIBUTING.md). Partecipando accetti il [Codice di comportamento](CODE_OF_CONDUCT.md). Per un problema di sicurezza leggi [SECURITY.md](SECURITY.md).
