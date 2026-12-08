@@ -15,7 +15,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Foto delle schermate
         run: ./gradlew testDebugUnitTest -Pscreenshots --no-daemon --continue
       - name: Pubblica sul ramo screenshots
