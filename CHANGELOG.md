@@ -3,6 +3,12 @@
 Le novità di ogni versione di Turni.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
 
+## [Non ancora rilasciato]
+
+### Migliorato
+- L'APK ora è la versione ottimizzata (release) invece di quella di debug: l'app si apre e scorre molto più veloce.
+- Dopo ogni modifica widget, promemoria e calendario si aggiornano in sottofondo, una volta sola anche se si toccano tanti giorni di fila.
+
 ## [0.2.0] - 2026-12-07
 
 ### Aggiunto
