@@ -18,7 +18,6 @@ import com.turni.app.gcal.CalendarSync
 import com.turni.app.gcal.DeviceCalendar
 import com.turni.app.reminders.Reminders
 import com.turni.app.share.MonthShare
-import com.turni.app.widget.TurniWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,12 +42,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val reminders: StateFlow<ReminderSettings> = turni.settings.reminders
 
     init {
-        // All'apertura: allinea widget e promemoria (es. dopo un cambio di giorno).
-        viewModelScope.launch {
-            runCatching { TurniWidget.refresh(app) }
-            runCatching { Reminders.reschedule(app) }
-            runCatching { CalendarSync.sync(app) }
-        }
+        // All'apertura: allinea widget e promemoria (es. dopo un cambio di giorno), in sottofondo.
+        turni.requestRefresh()
     }
 
     val calendarId: StateFlow<Long?> = turni.settings.calendarId

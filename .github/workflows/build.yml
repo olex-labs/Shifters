@@ -20,12 +20,12 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v6
       - name: Test e build APK
-        run: ./gradlew testDebugUnitTest assembleDebug --no-daemon
+        run: ./gradlew testDebugUnitTest assembleRelease --no-daemon
       - name: Rinomina APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk turni.apk
+        run: cp app/build/outputs/apk/release/app-release.apk turni.apk
       - uses: actions/upload-artifact@v7
         with:
-          name: turni-debug-apk
+          name: turni-apk
           path: turni.apk
       # Su main pubblica l'APK in una Release: il link
       # https://github.com/<repo>/releases/latest/download/turni.apk punta sempre all'ultima versione.
