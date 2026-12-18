@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.turni.app.island.IslandSignals
 import com.turni.app.ui.backup.BackupScreen
 import com.turni.app.ui.calendar.CalendarScreen
 import com.turni.app.ui.rotations.RotationsScreen
@@ -36,6 +37,17 @@ class MainActivity : ComponentActivity() {
         setContent {
             TurniTheme { TurniRoot() }
         }
+    }
+
+    // L'isola si toglie di mezzo mentre l'app è sullo schermo.
+    override fun onStart() {
+        super.onStart()
+        IslandSignals.appVisible.value = true
+    }
+
+    override fun onStop() {
+        IslandSignals.appVisible.value = false
+        super.onStop()
     }
 }
 

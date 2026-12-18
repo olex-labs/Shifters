@@ -4,6 +4,7 @@ import android.app.Application
 import com.turni.app.data.AppDatabase
 import com.turni.app.data.TurniRepository
 import com.turni.app.gcal.CalendarSync
+import com.turni.app.island.IslandSignals
 import com.turni.app.reminders.Reminders
 import com.turni.app.widget.TurniWidget
 import kotlinx.coroutines.CoroutineScope
@@ -39,6 +40,7 @@ class TurniApp : Application() {
                 runCatching { TurniWidget.refresh(this@TurniApp) }
                 runCatching { Reminders.reschedule(this@TurniApp) }
                 runCatching { CalendarSync.sync(this@TurniApp) }
+                IslandSignals.changed.tryEmit(Unit)
             }
         }
     }

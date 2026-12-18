@@ -44,6 +44,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.Color
 import com.turni.app.ReminderSettings
+import com.turni.app.island.IslandService
+import android.content.Intent
+import android.provider.Settings
 import com.turni.app.gcal.CalendarSync
 import com.turni.app.gcal.DeviceCalendar
 import kotlinx.coroutines.launch
@@ -78,6 +81,7 @@ fun BackupScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
     ) {
         CalendarCard(vm)
         RemindersCard(vm)
+        IslandCard()
         Text("Backup", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
         Text(
             "I dati restano solo su questo telefono. Salva un backup in un file (anche su Google Drive) " +
@@ -258,5 +262,39 @@ private fun CalendarCard(vm: MainViewModel) {
             confirmButton = {},
             dismissButton = { TextButton(onClick = { choosing = false }) { Text("Annulla") } },
         )
+    }
+}
+
+/** L'isola è un servizio di accessibilità: Android permette di accenderla solo da lì. */
+@Composable
+private fun IslandCard() {
+    val context = LocalContext.current
+    val on by IslandService.running.collectAsStateWithLifecycle()
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Isola attorno alla fotocamera", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Una pillola nera sopra tutte le app: conto alla rovescia prima del turno, " +
+                            "tempo rimanente durante, una vibrazione quando inizia e quando finisce. " +
+                            "Toccala per i dettagli, scorri in su per nasconderla.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = on, onCheckedChange = null)
+            }
+            OutlinedButton(
+                onClick = {
+                    runCatching {
+                        context.startActivity(
+                            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    }
+                },
+                modifier = Modifier.padding(top = 12.dp),
+            ) { Text(if (on) "Gestisci in Accessibilità" else "Attiva \u201cIsola Turni\u201d in Accessibilità") }
+        }
     }
 }
