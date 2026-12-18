@@ -7,6 +7,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <!-- Una vibrazione breve quando il turno inizia o finisce (isola). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:name=".TurniApp"
@@ -53,6 +55,20 @@
                 <action android:name="android.intent.action.DATE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <!-- L'isola attorno alla fotocamera: si attiva dall'utente in Accessibilità. -->
+        <service
+            android:name=".island.IslandService"
+            android:exported="true"
+            android:label="@string/island_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/island_service" />
+        </service>
 
         <provider
             android:name="androidx.core.content.FileProvider"

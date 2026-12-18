@@ -57,6 +57,11 @@ Turni è un calendario fatto per chi lavora a turni. Definisci i tuoi turni una 
 - Una notifica prima di ogni turno: 15 minuti, mezz'ora, un'ora, due ore o la sera prima.
 - Un widget per la schermata home con oggi e i prossimi giorni.
 
+**Isola attorno alla fotocamera**
+- Una pillola nera sopra tutte le app con la sigla del turno: conto alla rovescia nelle 3 ore prima, tempo rimanente durante il turno.
+- Quando il turno inizia e quando finisce si allarga con un avviso e una vibrazione.
+- Toccala per i dettagli, scorri in su per nasconderla. Si attiva da **Altro** (Accessibilità) e non legge lo schermo.
+
 **Backup**
 - Esporta tutto in un file e reimportalo, per esempio su un telefono nuovo.
 
